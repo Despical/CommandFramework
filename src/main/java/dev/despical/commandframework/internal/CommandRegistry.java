@@ -33,7 +33,6 @@ import org.bukkit.command.CommandMap;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.SimplePluginManager;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -68,7 +67,6 @@ public final class CommandRegistry {
 
     private static final Constructor<PluginCommand> PLUGIN_COMMAND_CONSTRUCTOR;
     private static final Field KNOWN_COMMANDS_FIELD;
-    private static final Field COMMAND_MAP_FIELD;
 
     private CommandMap commandMap;
 
@@ -81,13 +79,7 @@ public final class CommandRegistry {
     private final Map<String, CommandNode<Completer>> completionTree = new HashMap<>();
 
     public CommandRegistry() {
-        var pluginManager = Bukkit.getServer().getPluginManager();
-
-        if (pluginManager instanceof SimplePluginManager manager) {
-            try {
-                this.commandMap = (CommandMap) COMMAND_MAP_FIELD.get(manager);
-            } catch (IllegalAccessException ignored) { }
-        }
+        this.commandMap = Bukkit.getCommandMap();
     }
 
     public void registerCommands(@NotNull Object instance) {
@@ -849,8 +841,6 @@ public final class CommandRegistry {
             KNOWN_COMMANDS_FIELD = SimpleCommandMap.class.getDeclaredField("knownCommands");
             KNOWN_COMMANDS_FIELD.setAccessible(true);
 
-            COMMAND_MAP_FIELD = SimplePluginManager.class.getDeclaredField("commandMap");
-            COMMAND_MAP_FIELD.setAccessible(true);
         } catch (NoSuchMethodException | NoSuchFieldException exception) {
             throw new ExceptionInInitializerError("CommandFramework reflection failed: " + exception.getMessage());
         }
