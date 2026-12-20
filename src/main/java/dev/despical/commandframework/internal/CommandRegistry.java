@@ -79,7 +79,13 @@ public final class CommandRegistry {
     private final Map<String, CommandNode<Completer>> completionTree = new HashMap<>();
 
     public CommandRegistry() {
-        this.commandMap = Bukkit.getCommandMap();
+        try {
+            // CraftServer#getCommandMap is public on every Spigot and Paper version, unlike Bukkit#getCommandMap (Paper only).
+            Object server = Bukkit.getServer();
+            this.commandMap = (CommandMap) server.getClass().getMethod("getCommandMap").invoke(server);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("CommandFramework could not access the server command map.", exception);
+        }
     }
 
     public void registerCommands(@NotNull Object instance) {
